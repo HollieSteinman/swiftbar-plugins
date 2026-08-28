@@ -135,15 +135,13 @@ def determine_job_completion(job_url: str) -> float | None:
     return round(percent_complete, 1)
 
 
-def get_pr_url(number: int) -> str:
+def get_pull_request(number: int) -> dict | None:
     repo = os.getenv("GITHUB_REPO")
 
     response = github_request(f"{GITHUB_API_URI}/repos/{repo}/pulls/{number}")
     if response.status_code == 200:
-        return response.json()["html_url"]
-
-    # Fallback to manually constructed URL
-    return f"https://github.com/{repo}/pull/{number}"
+        return response.json()
+    return None
 
 
 # ----------- Rendering -----------
@@ -160,7 +158,11 @@ def display_status(
 
 
 def display_run(workflow_run: dict, as_main_toolbar: bool = False) -> None:
-    run_title = workflow_run["display_title"]
+    pull_request = None
+    if len(workflow_run["pull_requests"]) == 1:
+        pull_request = get_pull_request(workflow_run["pull_requests"][0]["number"])
+
+    run_title = pull_request["title"] if pull_request else workflow_run["display_title"]
 
     conclusion_status = workflow_run["conclusion"]
     if conclusion_status == STATUS_SUCCESS:
@@ -191,10 +193,8 @@ def display_run(workflow_run: dict, as_main_toolbar: bool = False) -> None:
         print(f"{workflow_run['head_branch']}|length={DROPDOWN_LENGTH}")
         print(f"Open...| href={workflow_run['html_url']}")
 
-        pull_requests = workflow_run["pull_requests"]
-        if len(pull_requests) == 1:
-            pull_request_url = get_pr_url(pull_requests[0]["number"])
-            print(f"Open PR...| href={pull_request_url}")
+        if pull_request:
+            print(f"Open PR...| href={pull_request['html_url']}")
 
         print("---")
     else:
