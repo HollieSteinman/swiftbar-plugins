@@ -117,24 +117,6 @@ def get_last_run(workflow_runs: list[dict]) -> dict | None:
     return None
 
 
-def determine_job_completion(job_url: str) -> float | None:
-    response = github_request(url=job_url)
-
-    # Non-critical, no need to error
-    if response.status_code != 200:
-        return None
-
-    jobs = response.json()["jobs"]
-    num_jobs = len(jobs)
-    if num_jobs == 0:
-        return None
-
-    completed_jobs = [job for job in jobs if job["conclusion"] == "success"]
-
-    percent_complete = max(0, min(1, len(completed_jobs) / num_jobs))
-    return round(percent_complete, 1)
-
-
 def get_pull_request(number: int) -> dict | None:
     repo = os.getenv("GITHUB_REPO")
 
@@ -175,11 +157,6 @@ def display_run(workflow_run: dict, as_main_toolbar: bool = False) -> None:
         sf_config = construct_sf_config(colors=[COLOR_MUTED])
         title = f"{run_title}| sfimage=exclamationmark.octagon sfconfig={sf_config}"
     elif conclusion_status == STATUS_INCOMPLETE:
-        # NOTE: variableValue config has not yet been released
-        # jobs_url = workflow_run['jobs_url']
-        # percent_complete = determine_job_completion(jobs_url)
-        # sf_config = construct_sf_config(colors=[WARN_COLOR], variable_value=percent_complete)
-
         sf_config = construct_sf_config(colors=[COLOR_WARN])
         title = f"{run_title}| sfimage=circle.circle sfconfig={sf_config}"
     else:
