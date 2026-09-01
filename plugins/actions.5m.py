@@ -167,7 +167,11 @@ def display_run(workflow_run: dict, as_main_toolbar: bool = False) -> None:
         print(f" {title} trim=false length={TOOLBAR_LENGTH}")
         print("---")
 
-        print(f"{workflow_run['head_branch']}|length={DROPDOWN_LENGTH}")
+        head_branch_line = f"{workflow_run['head_branch']}|length={DROPDOWN_LENGTH}"
+        if workflow_run["run_attempt"] > 1:
+            head_branch_line += f' badge="Attempt {workflow_run["run_attempt"]}"'
+        print(head_branch_line)
+
         print(f"Open...| href={workflow_run['html_url']}")
 
         if pull_request:
@@ -175,6 +179,9 @@ def display_run(workflow_run: dict, as_main_toolbar: bool = False) -> None:
 
         print("---")
     else:
+        if workflow_run["run_attempt"] > 1:
+            title += f' badge="Attempt {workflow_run["run_attempt"]}"'
+
         print(f"{title} href={workflow_run['html_url']} length={DROPDOWN_LENGTH}")
 
 
