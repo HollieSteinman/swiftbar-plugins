@@ -41,6 +41,7 @@ COLOR_SUCCESS = "#3FB950"
 COLOR_WARN = "#DBAB0A"
 COLOR_ERROR = "#F85149"
 COLOR_MUTED = "#9198A1"
+COLOR_MERGED = "#986ee2"
 
 # Completion Statuses
 # These are only the statuses which have current support
@@ -183,6 +184,18 @@ def display_run(workflow_run: dict, as_main_toolbar: bool = False) -> None:
             title += f' badge="Attempt {workflow_run["run_attempt"]}"'
 
         print(f"{title} href={workflow_run['html_url']} length={DROPDOWN_LENGTH}")
+        if pull_request:
+            pr_color = "#FFFFFF"
+            if pull_request["state"] == "open":
+                pr_color = COLOR_SUCCESS
+            if pull_request["state"] == "closed":
+                pr_color = COLOR_MERGED
+
+            sf_config = construct_sf_config(colors=[pr_color])
+            print(
+                f"{run_title} | sfimage=arrow.trianglehead.pull sfconfig={sf_config} "
+                f"href={pull_request['html_url']} alternate=True"
+            )
 
 
 def display_toolbar(workflow_runs: list[dict]) -> None:
